@@ -1,34 +1,20 @@
 {
-  "date": "2026-12-01",
-  "generatedAt": "2026-12-01T06:10:37.154994+09:00",
+  "date": "2026-12-02",
+  "generatedAt": "2026-12-02T06:10:25.038285+09:00",
   "items": [
     {
-      "id": "15089992",
-      "title": "악마에 입문했습니다! 이루마 군 : if Episode of 마피아 [8권 세트] (총 8권/미완결)",
-      "url": "https://series.naver.com/comic/detail.series?productNo=15089992",
-      "discount": "20% 할인",
-      "discount_end": ""
-    },
-    {
-      "id": "15091162",
-      "title": "민용(MIGNON) [2권 세트] (총 2권/완결)",
-      "url": "https://series.naver.com/comic/detail.series?productNo=15091162",
-      "discount": "",
-      "discount_end": ""
-    },
-    {
-      "id": "15081362",
-      "title": "고고고 고 고 고스트 [5권 세트] (총 5권/완결)",
-      "url": "https://series.naver.com/comic/detail.series?productNo=15081362",
-      "discount": "28% 할인",
-      "discount_end": "2026-12-28까지"
-    },
-    {
-      "id": "15081360",
-      "title": "소곤소곤 [6권 세트] (총 6권/완결)",
-      "url": "https://series.naver.com/comic/detail.series?productNo=15081360",
+      "id": "15101415",
+      "title": "사랑하라, 거짓된 천사들이여 [7권 세트] (총 7권/미완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15101415",
       "discount": "30% 할인",
-      "discount_end": "2026-12-28까지"
+      "discount_end": ""
+    },
+    {
+      "id": "15088187",
+      "title": "펀치드렁커드 [6권 세트] (총 6권/미완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15088187",
+      "discount": "30% 할인",
+      "discount_end": ""
     }
   ]
 }

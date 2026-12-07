@@ -1,13 +1,83 @@
 {
-  "date": "2026-12-07",
-  "generatedAt": "2026-12-07T06:10:24.119222+09:00",
+  "date": "2026-12-08",
+  "generatedAt": "2026-12-08T06:10:57.779521+09:00",
   "items": [
     {
-      "id": "15102604",
-      "title": "31세 수수한 안경OL씨 [5권 세트] (총 5권/미완결)",
-      "url": "https://series.naver.com/comic/detail.series?productNo=15102604",
+      "id": "15130212",
+      "title": "김전일 37세의 사건부 [18권 세트] (총 18권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15130212",
+      "discount": "28% 할인",
+      "discount_end": ""
+    },
+    {
+      "id": "15130133",
+      "title": "소년탐정 김전일 [37권 세트] (총 37권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15130133",
+      "discount": "28% 할인",
+      "discount_end": ""
+    },
+    {
+      "id": "15130129",
+      "title": "소년탐정 김전일 30th [4권 세트] (총 4권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15130129",
+      "discount": "28% 할인",
+      "discount_end": ""
+    },
+    {
+      "id": "15130123",
+      "title": "소년탐정 김전일 시즌2 Returns [14권 세트] (총 14권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15130123",
       "discount": "",
       "discount_end": ""
+    },
+    {
+      "id": "15130112",
+      "title": "소년탐정 김전일 시즌2 [18권 세트] (총 18권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15130112",
+      "discount": "28% 할인",
+      "discount_end": ""
+    },
+    {
+      "id": "15038781",
+      "title": "기절 용사와 암살 공주 [11권 세트] (총 11권/미완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15038781",
+      "discount": "31% 할인",
+      "discount_end": "2026-12-17까지"
+    },
+    {
+      "id": "15038780",
+      "title": "가짜 연금술사 [4권 세트] (총 4권/미완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15038780",
+      "discount": "31% 할인",
+      "discount_end": "2026-12-17까지"
+    },
+    {
+      "id": "15038778",
+      "title": "수수하고 눈에 띄지 않는 나는 오늘부로 끝내겠습니다 [8권 세트] (총 8권/미완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15038778",
+      "discount": "30% 할인",
+      "discount_end": "2026-12-17까지"
+    },
+    {
+      "id": "15038772",
+      "title": "안녕하세요. 반한 사람에게 사랑의 묘약을 의뢰받은 마녀입니다. [6권 세트] (총 6권/미완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15038772",
+      "discount": "31% 할인",
+      "discount_end": "2026-12-17까지"
+    },
+    {
+      "id": "15038777",
+      "title": "소동물계 영애는 얼음 왕자에게 사랑받는다 [완결 세트] (총 6권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15038777",
+      "discount": "31% 할인",
+      "discount_end": "2026-12-17까지"
+    },
+    {
+      "id": "15038776",
+      "title": "죽어서 되돌아간 마법학교 생활을, 옛 연인과 프롤로그부터 (※단, 호감도는 0) [6권 세트] (총 6권/미완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15038776",
+      "discount": "31% 할인",
+      "discount_end": "2026-12-17까지"
     }
   ]
 }

@@ -1,5 +1,27 @@
 {
-  "date": "2026-12-09",
-  "generatedAt": "2026-12-09T06:10:17.050304+09:00",
-  "items": []
+  "date": "2026-12-10",
+  "generatedAt": "2026-12-10T06:10:27.512580+09:00",
+  "items": [
+    {
+      "id": "15087684",
+      "title": "타타리 [9권 세트] (총 9권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15087684",
+      "discount": "30% 할인",
+      "discount_end": "2027-01-09까지"
+    },
+    {
+      "id": "15087550",
+      "title": "극락가 [5권 세트] (총 5권/미완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15087550",
+      "discount": "20% 할인",
+      "discount_end": "2027-01-09까지"
+    },
+    {
+      "id": "15133477",
+      "title": "축제는 이미 시작되었다 [3권 세트] (총 3권/미완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15133477",
+      "discount": "30% 할인",
+      "discount_end": ""
+    }
+  ]
 }

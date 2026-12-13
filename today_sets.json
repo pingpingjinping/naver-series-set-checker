@@ -1,5 +1,20 @@
 {
-  "date": "2026-12-13",
-  "generatedAt": "2026-12-13T06:10:17.212403+09:00",
-  "items": []
+  "date": "2026-12-14",
+  "generatedAt": "2026-12-14T06:10:24.886941+09:00",
+  "items": [
+    {
+      "id": "15156582",
+      "title": "거짓이니 사랑이니 [3권 세트] (총 3권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15156582",
+      "discount": "20% 할인",
+      "discount_end": ""
+    },
+    {
+      "id": "15156580",
+      "title": "아자코이 [4권 세트] (총 4권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15156580",
+      "discount": "30% 할인",
+      "discount_end": ""
+    }
+  ]
 }

@@ -36,24 +36,35 @@ def clean_calendar_title(source: str, title: str) -> str:
     return " ".join(title.split()).strip()
 
 
-def normalize_title_key(title: str) -> str:
-    # 중복 판정용 2차 정규화.
-    # 같은 날짜 안에서만 사용하며, 실제로 다른 상품을 뭉치지 않도록
-    # 전각/반각, 문장부호, 공백, 대표적인 "권수" 표기 차이만 흡수한다.
-    title = title.lstrip("⭐🌟").strip()
-    title = unicodedata.normalize("NFKC", title).casefold()
-
-    # 끝의 권수 표기 통일: 제1권 / 1권 / vol.1 / volume 1 / (1) -> 1
-    title = re.sub(r"\s*(?:제\s*)?(\d+)\s*권\s*$", r" \1", title)
-    title = re.sub(r"\s*(?:vol(?:ume)?\.?\s*)(\d+)\s*$", r" \1", title, flags=re.I)
-    title = re.sub(r"\s*[\(\[（]\s*(\d+)\s*[\)\]）]\s*$", r" \1", title)
-
-    # 콜론/괄호/마침표/중점/하이픈류 등은 비교 시 공백으로 취급.
-    # '~'는 합본 범위(예: 1~2)를 구분하기 위해 보존한다.
+def normalize_base_key(title: str) -> str:
     title = re.sub(r"[\s\-‐‑‒–—―_:：·・,，.。!！?？'\"“”‘’()\[\]{}（）【】「」『』〈〉《》]+", " ", title)
-    title = " ".join(title.split()).strip()
-    return title
+    return " ".join(title.split()).strip()
 
+
+def title_parts(title: str) -> tuple:
+    title = unicodedata.normalize("NFKC", title.lstrip("⭐🌟").strip()).casefold()
+    complete = re.search(r"\s*[\(\[]\s*(?:완결|완)\s*[\)\]]\s*$", title)
+    candidate = title[:complete.start()].rstrip() if complete else title
+    patterns = (
+        r"^(.+?)\s+(?:제\s*)?(\d+)\s*권?\s*[~\-‐‑‒–—―∼〜]\s*(?:제\s*)?(\d+)\s*권?$",
+        r"^(.+?)\s*(?:제\s*)?(\d+)\s*권$",
+        r"^(.+?)\s+vol(?:ume)?\.?\s*(\d+)$",
+        r"^(.+?)\s*[\(\[]\s*(\d+)\s*[\)\]]$",
+        r"^(.+?)\s+(\d+)$",
+    )
+    for pattern in patterns:
+        match = re.fullmatch(pattern, candidate)
+        if match:
+            base = normalize_base_key(match.group(1))
+            if base:
+                volumes = tuple(int(n) for n in match.groups()[1:])
+                return base, volumes, bool(complete)
+    return normalize_base_key(title), None, False
+
+
+def normalize_title_key(title: str) -> str:
+    base, volumes, _ = title_parts(title)
+    return base if volumes is None else base + " " + "~".join(map(str, volumes))
 
 def source_items(source: str, groups: dict) -> list[dict]:
     items = []
@@ -99,40 +110,67 @@ def choose_author(current: str, incoming: str) -> str:
 
 
 def dedupe_items(items: list[dict]) -> list[dict]:
-    merged = {}
-
+    # Index numbered entries per day, series and store. A bare title can only
+    # be folded into a unique numbered entry from the same store.
+    candidates = {}
+    prepared = []
     for item in items:
-        title = item["title"]
-        key = (int(item["day"]), normalize_title_key(title))
-        entry = merged.get(key)
+        base, volumes, complete = title_parts(item["title"])
+        sources = item.get("sources") or [item["source"]]
+        day = int(item["day"])
+        prepared.append((item, day, base, volumes, complete, sources))
+        if volumes is not None:
+            for source in sources:
+                candidates.setdefault((day, base, source), set()).add(volumes)
 
+    merged = {}
+    for item, day, base, volumes, complete, sources in prepared:
+        explicit = volumes is not None
+        if not explicit:
+            # Do not guess if multiple editions/volumes are possible, or if
+            # a previously merged bare entry lacks a match at either store.
+            matches = [candidates.get((day, base, source), set()) for source in sources]
+            if matches and all(len(m) == 1 for m in matches):
+                union = set().union(*matches)
+                if len(union) == 1:
+                    volumes = next(iter(union))
+
+        key = (day, base, volumes)
+        entry = merged.get(key)
+        # Prefer explicit volume information, then a completion annotation.
+        rank = (explicit, complete)
         if entry is None:
             merged[key] = {
-                "day": int(item["day"]),
-                "source": item["source"],
-                "title": title,
+                "day": day,
+                "source": sources[0],
+                "title": item["title"],
                 "author": item.get("author", ""),
                 "exclusive": bool(item.get("exclusive")),
-                "sources": [item["source"]],
+                "sources": list(dict.fromkeys(sources)),
+                "_rank": rank,
             }
             continue
 
-        if item["source"] not in entry["sources"]:
-            entry["sources"].append(item["source"])
+        if rank > entry["_rank"]:
+            entry["title"] = item["title"]
+            entry["_rank"] = rank
+
+        for source in sources:
+            if source not in entry["sources"]:
+                entry["sources"].append(source)
 
         entry["author"] = choose_author(entry.get("author", ""), item.get("author", ""))
-
-        # 같은 작품이 양쪽 사이트에 있으면 독점 상태가 아니므로 해제한다.
-        if len(entry["sources"]) > 1:
-            entry["source"] = "both"
-            entry["exclusive"] = False
+        entry["exclusive"] = entry["exclusive"] or bool(item.get("exclusive"))
 
     result = list(merged.values())
     for item in result:
+        item.pop("_rank")
         item["sources"].sort()
+        if len(item["sources"]) > 1:
+            item["source"] = "both"
+            item["exclusive"] = False
     result.sort(key=lambda item: (item["day"], item["title"].casefold()))
     return result
-
 
 def build_snapshot(year: int, month: int) -> dict:
     result = {
@@ -191,14 +229,22 @@ def main() -> int:
     parser.add_argument("--year", type=int, default=now.year)
     parser.add_argument("--month", type=int, default=now.month)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--rededupe", action="store_true", help="기존 월별 JSON만 다시 중복 정리 (웹 조회 없음)")
     args = parser.parse_args()
 
     if not 1 <= args.month <= 12:
         parser.error("--month는 1~12여야 합니다.")
 
-    snapshot = build_snapshot(args.year, args.month)
-
     archive_path = monthly_output_path(args.year, args.month)
+    if args.rededupe:
+        snapshot = json.loads(archive_path.read_text(encoding="utf-8"))
+        if (snapshot.get("year"), snapshot.get("month")) != (args.year, args.month):
+            parser.error("저장된 JSON의 연월이 일치하지 않습니다.")
+        snapshot["items"] = dedupe_items(snapshot["items"])
+        snapshot["total"] = len(snapshot["items"])
+    else:
+        snapshot = build_snapshot(args.year, args.month)
+
     write_snapshot(archive_path, snapshot)
     print(f"월별 저장: {archive_path}")
 

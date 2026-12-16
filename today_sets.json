@@ -1,5 +1,55 @@
 {
-  "date": "2026-12-16",
-  "generatedAt": "2026-12-16T06:10:22.229481+09:00",
-  "items": []
+  "date": "2026-12-17",
+  "generatedAt": "2026-12-17T06:10:45.326196+09:00",
+  "items": [
+    {
+      "id": "15166583",
+      "title": "강한 척하는 오메가는 우리의 짝 [6권 세트] (총 6권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15166583",
+      "discount": "",
+      "discount_end": ""
+    },
+    {
+      "id": "15177410",
+      "title": "플로우 블루에서 기다릴게 [4권 세트] (총 4권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15177410",
+      "discount": "30% 할인",
+      "discount_end": ""
+    },
+    {
+      "id": "15177406",
+      "title": "우주형제 [46권 세트] (총 46권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15177406",
+      "discount": "30% 할인",
+      "discount_end": ""
+    },
+    {
+      "id": "15166580",
+      "title": "러브 퀄리아 [4권 세트] (총 4권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15166580",
+      "discount": "",
+      "discount_end": ""
+    },
+    {
+      "id": "15158144",
+      "title": "귀축영웅 [4권 세트] (총 3권/미완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15158144",
+      "discount": "",
+      "discount_end": ""
+    },
+    {
+      "id": "15139819",
+      "title": "미사키 군의 서투른 익애 [7권 세트] (총 7권/미완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15139819",
+      "discount": "20% 할인",
+      "discount_end": "2027-01-16까지"
+    },
+    {
+      "id": "15139749",
+      "title": "더 죠죠랜즈 [3권 세트] (총 3권/미완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15139749",
+      "discount": "20% 할인",
+      "discount_end": "2027-01-16까지"
+    }
+  ]
 }

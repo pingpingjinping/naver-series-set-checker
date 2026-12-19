@@ -326,6 +326,39 @@ class SeriesWatchFlowTests(unittest.TestCase):
             self.assertEqual(len(remaining), 1)
             self.assertEqual(remaining[0]["product_no"], "2434128")
 
+    def test_sectioned_watch_file_roundtrip_and_manual_next_title(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            watch_file = Path(tmpdir) / "series_watch.txt"
+            state_file = Path(tmpdir) / "series_watch_state.json"
+
+            # Add next-volume first, then release-wait -> file must group release first, then next
+            msw.apply_changes(
+                add_items="베르세르크 [단행본]",
+                add_mode="next",
+                watch_file=watch_file,
+                state_file=state_file,
+            )
+            msw.apply_changes(
+                add_items="리디 신작",
+                add_mode="release",
+                watch_file=watch_file,
+                state_file=state_file,
+            )
+
+            text = watch_file.read_text(encoding="utf-8")
+            self.assertIn(sw.RELEASE_SECTION_HEADER, text)
+            self.assertIn(sw.NEXT_SECTION_HEADER, text)
+            self.assertLess(text.index("리디 신작"), text.index(sw.NEXT_SECTION_HEADER))
+            self.assertLess(text.index(sw.NEXT_SECTION_HEADER), text.index("베르세르크 [단행본]"))
+
+            # Round-trip read must preserve plain title under 다음권 추적 as mode="next"
+            _, entries = sw.read_watch_file(watch_file)
+            self.assertEqual(len(entries), 2)
+            self.assertEqual(entries[0]["mode"], "release")
+            self.assertEqual(entries[0]["query"], "리디 신작")
+            self.assertEqual(entries[1]["mode"], "next")
+            self.assertEqual(entries[1]["query"], "베르세르크 [단행본]")
+
 
 if __name__ == "__main__":
     unittest.main()

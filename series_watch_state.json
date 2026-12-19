@@ -1,3 +1,19 @@
 {
-  "entries": {}
+  "entries": {
+    "release:다크니스": {
+      "mode": "release",
+      "query": "다크니스",
+      "baseline_ids": [
+        "9971302"
+      ],
+      "baseline_count": 1,
+      "baseline_titles": [
+        "다크니스 하운드 -DARKNESS HOUND-[BL][웹툰판][볼레로]"
+      ],
+      "detected_items": {},
+      "alert_count": 0,
+      "last_alert_date": "",
+      "last_checked": "2026-12-19T18:56:58.980767+09:00"
+    }
+  }
 }

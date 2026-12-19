@@ -1,0 +1,9 @@
+# 네이버 시리즈 만화 추적 목록 (한 줄에 하나씩, 빈 줄과 # 주석은 무시됩니다)
+#
+# 1) 입점 대기 (제목 포함 검색 → 시리즈에 올라오면 3일간 3회 알림 후 자동 삭제):
+#    작품 제목
+#
+# 2) 다음권 추적 (새 권/회차 출시 시 알림, 자동 삭제 없음):
+#    https://series.naver.com/comic/detail.series?productNo=12345678
+#    19금 작품 제목 | https://series.naver.com/comic/detail.series?productNo=12345678
+#    다음권: 작품 제목

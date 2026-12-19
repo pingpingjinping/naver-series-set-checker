@@ -33,6 +33,25 @@ GITHUB_BRANCH = os.environ.get("GITHUB_BRANCH", "main").strip() or "main"
 
 PRICE_WORKFLOW = "price.yml"
 MANAGER_WORKFLOW = "check.yml"
+SERIES_WATCH_WORKFLOW = "series-watch-manage.yml"
+
+
+def validate_series_comic_url(url: str) -> str | None:
+    text = (url or "").strip()
+    if not text.startswith(("http://", "https://")):
+        return "URL은 http:// 또는 https://로 시작해야 해."
+    from urllib.parse import parse_qs, urlparse
+
+    parsed = urlparse(text)
+    host = (parsed.hostname or "").lower()
+    if host not in {"series.naver.com", "m.series.naver.com"}:
+        return "네이버 시리즈 URL(series.naver.com)만 입력할 수 있어."
+    if "/comic/detail.series" not in parsed.path:
+        return "네이버 시리즈 만화 URL(/comic/detail.series?productNo=...)만 지원해."
+    product_no = (parse_qs(parsed.query).get("productNo") or [""])[0].strip()
+    if not product_no.isdigit():
+        return "URL에서 productNo를 찾을 수 없어."
+    return None
 
 
 def required(name: str, value: str) -> str:
@@ -193,6 +212,119 @@ async def remove_url(interaction: discord.Interaction, numbers: str):
         MANAGER_WORKFLOW,
         {"remove_numbers": normalized},
         f"가격 추적 #{normalized} 삭제",
+    )
+
+
+@bot.tree.command(name="시리즈확인", description="등록된 네이버 시리즈 만화 입점/다음권을 지금 확인합니다.")
+async def series_check_now(interaction: discord.Interaction):
+    await run_action(
+        interaction,
+        SERIES_WATCH_WORKFLOW,
+        {"run_check": "true"},
+        "네이버 시리즈 작품 확인",
+    )
+
+
+@bot.tree.command(name="시리즈목록", description="현재 네이버 시리즈 만화 추적 목록을 Discord로 전송합니다.")
+async def series_watch_list(interaction: discord.Interaction):
+    await run_action(
+        interaction,
+        SERIES_WATCH_WORKFLOW,
+        {"send_watch_list": "true"},
+        "네이버 시리즈 추적 목록 전송",
+    )
+
+
+@bot.tree.command(name="시리즈추가", description="네이버 시리즈 만화 입점 대기 또는 다음권 추적을 추가합니다.")
+@app_commands.describe(
+    mode="입점대기(시리즈에 올라올 때까지 · 3일 알림 후 자동삭제) 또는 다음권(후속권 출시 체크)",
+    target="작품 제목 또는 네이버 시리즈 만화 URL (19금 다음권은 제목 입력 + url 선택 입력)",
+    url="(선택) 다음권 추적용 네이버 시리즈 만화 URL (19금 작품은 제목과 함께 넣으면 정확해요)",
+)
+@app_commands.choices(
+    mode=[
+        app_commands.Choice(name="입점대기 (신작 올라올 때까지 · 3일 알림 후 자동삭제)", value="release"),
+        app_commands.Choice(name="다음권 (후속권 출시 체크)", value="next"),
+    ]
+)
+async def series_watch_add(
+    interaction: discord.Interaction,
+    mode: app_commands.Choice[str],
+    target: str,
+    url: str = "",
+):
+    target_clean = target.strip()
+    url_clean = url.strip()
+
+    if not target_clean and not url_clean:
+        await interaction.response.send_message(
+            "추가할 작품 제목이나 URL을 입력해줘.",
+            ephemeral=True,
+        )
+        return
+
+    if mode.value == "release":
+        if url_clean or target_clean.startswith(("http://", "https://")) or "|" in target_clean:
+            await interaction.response.send_message(
+                "입점 대기 모드에는 URL 말고 작품 제목을 입력해줘. 이미 올라온 작품의 다음권 체크는 '다음권' 모드를 선택해줘.",
+                ephemeral=True,
+            )
+            return
+    else:
+        if url_clean:
+            err = validate_series_comic_url(url_clean)
+            if err:
+                await interaction.response.send_message(err, ephemeral=True)
+                return
+        elif target_clean.startswith(("http://", "https://")):
+            err = validate_series_comic_url(target_clean)
+            if err:
+                await interaction.response.send_message(err, ephemeral=True)
+                return
+        elif "|" in target_clean:
+            left, right = [part.strip() for part in target_clean.split("|", 1)]
+            url_part = left if left.startswith(("http://", "https://")) else right
+            err = validate_series_comic_url(url_part)
+            if err:
+                await interaction.response.send_message(err, ephemeral=True)
+                return
+
+    inputs = {
+        "add_mode": mode.value,
+        "add_items": target_clean,
+        "send_watch_list": "true",
+    }
+    if url_clean:
+        inputs["add_url"] = url_clean
+
+    await run_action(
+        interaction,
+        SERIES_WATCH_WORKFLOW,
+        inputs,
+        f"네이버 시리즈 추적 추가 ({mode.value})",
+    )
+
+
+@bot.tree.command(name="시리즈삭제", description="네이버 시리즈 추적 목록의 번호로 항목을 삭제합니다.")
+@app_commands.describe(numbers="삭제할 번호. 예: 2 또는 1,3")
+async def series_watch_remove(interaction: discord.Interaction, numbers: str):
+    tokens = [x for x in re.split(r"[\s,]+", numbers.strip()) if x]
+    if not tokens or any(not x.isdigit() or int(x) < 1 for x in tokens):
+        await interaction.response.send_message(
+            "삭제 번호는 1 이상의 숫자로 입력해줘. 예: 2 또는 1,3",
+            ephemeral=True,
+        )
+        return
+
+    normalized = ",".join(dict.fromkeys(tokens))
+    await run_action(
+        interaction,
+        SERIES_WATCH_WORKFLOW,
+        {
+            "remove_numbers": normalized,
+            "send_watch_list": "true",
+        },
+        f"네이버 시리즈 추적 #{normalized} 삭제",
     )
 
 

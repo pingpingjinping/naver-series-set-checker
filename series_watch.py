@@ -46,6 +46,16 @@ BRACKET_TAG_RE = re.compile(r"\[[^\]]*\]")
 NEXT_PREFIX_RE = re.compile(r"^(?:next|다음권)\s*:\s*(.+)$", re.IGNORECASE)
 RELEASE_PREFIX_RE = re.compile(r"^(?:release|입점|입점대기)\s*:\s*(.+)$", re.IGNORECASE)
 
+WATCH_FILE_HEADER = "# 네이버 시리즈 만화 추적 목록 (한 줄에 하나씩 입력)"
+RELEASE_SECTION_HEADER = (
+    "# === 입점 대기 (제목 입력 → 시리즈에 올라오면 3일간 3회 알림 후 자동 삭제) ==="
+)
+NEXT_SECTION_HEADER = (
+    "# === 다음권 추적 (URL / '제목 | URL' / 제목 입력 → 후속권 출시 시 알림) ==="
+)
+RELEASE_SECTION_RE = re.compile(r"^#\s*={2,}\s*입점\s*대기")
+NEXT_SECTION_RE = re.compile(r"^#\s*={2,}\s*다음권")
+
 
 def clean_text(text: str) -> str:
     return re.sub(r"\s+", " ", text or "").strip()
@@ -137,7 +147,7 @@ def make_entry(mode: str, query: str = "", product_no: str = "") -> dict:
         raw = url
     else:
         key = f"next:title:{normalize_match_text(query)}"
-        raw = f"다음권: {query}"
+        raw = query
 
     return {
         "mode": "next",
@@ -149,7 +159,7 @@ def make_entry(mode: str, query: str = "", product_no: str = "") -> dict:
     }
 
 
-def parse_watch_line(raw_line: str) -> dict | None:
+def parse_watch_line(raw_line: str, default_mode: str = "release") -> dict | None:
     line = clean_text(raw_line)
     if not line or line.startswith("#"):
         return None
@@ -186,8 +196,25 @@ def parse_watch_line(raw_line: str) -> dict | None:
         product_no = extract_comic_product_no(line)
         return make_entry("next", product_no=product_no or "")
 
-    # Plain text -> release-wait tracking
+    # Plain text -> follow active section header ("next" under 다음권 section, else "release")
+    if default_mode == "next":
+        return make_entry("next", query=line)
     return make_entry("release", query=line)
+
+
+def is_managed_section_comment(line: str) -> bool:
+    stripped = line.strip()
+    return (
+        stripped == WATCH_FILE_HEADER
+        or bool(RELEASE_SECTION_RE.match(stripped))
+        or bool(NEXT_SECTION_RE.match(stripped))
+    )
+
+
+def order_entries_by_section(entries: list[dict]) -> list[dict]:
+    release_entries = [e for e in entries if e["mode"] == "release"]
+    next_entries = [e for e in entries if e["mode"] == "next"]
+    return release_entries + next_entries
 
 
 def read_watch_file(path: Path | None = None) -> tuple[list[str], list[dict]]:
@@ -198,15 +225,21 @@ def read_watch_file(path: Path | None = None) -> tuple[list[str], list[dict]]:
     comments: list[str] = []
     entries: list[dict] = []
     seen_keys: set[str] = set()
+    current_section = "release"
 
     for raw in target.read_text(encoding="utf-8").splitlines():
         stripped = raw.strip()
         if not stripped:
             continue
         if stripped.startswith("#"):
-            comments.append(stripped)
+            if RELEASE_SECTION_RE.match(stripped):
+                current_section = "release"
+            elif NEXT_SECTION_RE.match(stripped):
+                current_section = "next"
+            elif not is_managed_section_comment(stripped):
+                comments.append(stripped)
             continue
-        entry = parse_watch_line(stripped)
+        entry = parse_watch_line(stripped, default_mode=current_section)
         if not entry or entry["key"] in seen_keys:
             continue
         seen_keys.add(entry["key"])
@@ -221,11 +254,23 @@ def write_watch_file(
     path: Path | None = None,
 ) -> None:
     target = path or WATCH_FILE
-    lines = list(comments)
-    if lines and entries:
-        lines.append("")
-    lines.extend(entry["raw"] for entry in entries)
-    content = "\n".join(lines).rstrip() + "\n" if lines else ""
+    custom_comments = [c for c in comments if not is_managed_section_comment(c)]
+    release_entries = [e for e in entries if e["mode"] == "release"]
+    next_entries = [e for e in entries if e["mode"] == "next"]
+
+    lines: list[str] = [WATCH_FILE_HEADER]
+    if custom_comments:
+        lines.extend(custom_comments)
+
+    lines.append("")
+    lines.append(RELEASE_SECTION_HEADER)
+    lines.extend(entry["raw"] for entry in release_entries)
+
+    lines.append("")
+    lines.append(NEXT_SECTION_HEADER)
+    lines.extend(entry["raw"] for entry in next_entries)
+
+    content = "\n".join(lines).rstrip() + "\n"
     target.write_text(content, encoding="utf-8")
 
 

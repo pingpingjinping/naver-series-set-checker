@@ -143,6 +143,7 @@ def apply_changes(
         added_entries.append(entry)
         print(f"추가: {entry['raw']}")
 
+    entries = sw.order_entries_by_section(entries)
     new_raw = [e["raw"] for e in entries]
     changed = new_raw != original_raw
     if changed:
@@ -172,7 +173,8 @@ def apply_changes(
         print("(비어 있음)")
     else:
         for i, entry in enumerate(entries, 1):
-            print(f"{i}. {entry['raw']}")
+            label = "입점 대기" if entry["mode"] == "release" else "다음권"
+            print(f"{i}. [{label}] {entry['raw']}")
 
     return {
         "changed": changed,

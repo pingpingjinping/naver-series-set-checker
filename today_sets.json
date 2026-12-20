@@ -1,13 +1,27 @@
 {
-  "date": "2026-12-20",
-  "generatedAt": "2026-12-20T06:10:36.360838+09:00",
+  "date": "2026-12-21",
+  "generatedAt": "2026-12-21T06:10:49.569542+09:00",
   "items": [
     {
-      "id": "15181493",
-      "title": "날 닮은 아이 [3권 세트] (총 3권/미완결)",
-      "url": "https://series.naver.com/comic/detail.series?productNo=15181493",
-      "discount": "30% 할인",
+      "id": "15191429",
+      "title": "니캉내캉 [10화 세트] (총 10화/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15191429",
+      "discount": "",
       "discount_end": ""
+    },
+    {
+      "id": "15175179",
+      "title": "뱀부 블레이드(Bamboo Blade) [14권 세트] (총 14권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15175179",
+      "discount": "28% 할인",
+      "discount_end": "2027-01-19까지"
+    },
+    {
+      "id": "15175180",
+      "title": "유비 님은 조용히 살고 싶어 [5권 세트] (총 5권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15175180",
+      "discount": "18% 할인",
+      "discount_end": "2027-01-19까지"
     }
   ]
 }

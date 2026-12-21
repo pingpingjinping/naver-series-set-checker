@@ -1,27 +1,27 @@
 {
-  "date": "2026-12-21",
-  "generatedAt": "2026-12-21T06:10:49.569542+09:00",
+  "date": "2026-12-22",
+  "generatedAt": "2026-12-22T06:10:29.392317+09:00",
   "items": [
     {
-      "id": "15191429",
-      "title": "니캉내캉 [10화 세트] (총 10화/완결)",
-      "url": "https://series.naver.com/comic/detail.series?productNo=15191429",
-      "discount": "",
-      "discount_end": ""
-    },
-    {
-      "id": "15175179",
-      "title": "뱀부 블레이드(Bamboo Blade) [14권 세트] (총 14권/완결)",
-      "url": "https://series.naver.com/comic/detail.series?productNo=15175179",
+      "id": "15108551",
+      "title": "집사님 마음대로 [22권 세트] (총 22권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15108551",
       "discount": "28% 할인",
-      "discount_end": "2027-01-19까지"
+      "discount_end": "2026-12-31까지"
     },
     {
-      "id": "15175180",
-      "title": "유비 님은 조용히 살고 싶어 [5권 세트] (총 5권/완결)",
-      "url": "https://series.naver.com/comic/detail.series?productNo=15175180",
-      "discount": "18% 할인",
-      "discount_end": "2027-01-19까지"
+      "id": "15108550",
+      "title": "이 흉애는 재앙입니다 [5권 세트] (총 5권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15108550",
+      "discount": "28% 할인",
+      "discount_end": "2026-12-31까지"
+    },
+    {
+      "id": "15108541",
+      "title": "용황의 그림자 공주 [5권 세트] (총 5권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15108541",
+      "discount": "30% 할인",
+      "discount_end": "2026-12-31까지"
     }
   ]
 }

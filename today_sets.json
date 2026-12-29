@@ -1,60 +1,25 @@
 {
-  "date": "2026-12-29",
-  "generatedAt": "2026-12-29T06:10:48.715511+09:00",
+  "date": "2026-12-30",
+  "generatedAt": "2026-12-30T06:10:45.474421+09:00",
   "items": [
     {
-      "id": "15234358",
-      "title": "세금으로 산 책 [15권 세트] (총 15권/미완결)",
-      "url": "https://series.naver.com/comic/detail.series?productNo=15234358",
+      "id": "15238601",
+      "title": "이웃집 스텔라 [10권 세트] (총 10권/미완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15238601",
       "discount": "30% 할인",
+      "discount_end": ""
+    },
+    {
+      "id": "15210608",
+      "title": "우리가 지구를 걷는 법 [7권 세트] (총 7권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15210608",
+      "discount": "28% 할인",
       "discount_end": "2027-01-28까지"
     },
     {
-      "id": "15205669",
-      "title": "아야카는 히로코 선배를 사랑하고 있다 [3권 세트] (총 3권/완결)",
-      "url": "https://series.naver.com/comic/detail.series?productNo=15205669",
-      "discount": "30% 할인",
-      "discount_end": ""
-    },
-    {
-      "id": "15205654",
-      "title": "악역 영애가 싫어서 의무실 조수가 됐습니다 [5권 세트] (총 5권/미완결)",
-      "url": "https://series.naver.com/comic/detail.series?productNo=15205654",
-      "discount": "30% 할인",
-      "discount_end": ""
-    },
-    {
-      "id": "15205612",
-      "title": "내세를 기약하고 전생했더니 곤란해졌습니다 [3권 세트] (총 3권/완결)",
-      "url": "https://series.naver.com/comic/detail.series?productNo=15205612",
-      "discount": "30% 할인",
-      "discount_end": ""
-    },
-    {
-      "id": "15205605",
-      "title": "어떻게 해야 소꿉친구의 여친이 될 수 있나요?! [5권 세트] (총 5권/완결)",
-      "url": "https://series.naver.com/comic/detail.series?productNo=15205605",
-      "discount": "30% 할인",
-      "discount_end": ""
-    },
-    {
-      "id": "15205585",
-      "title": "마물 돌보미 [6권 세트] (총 6권/완결)",
-      "url": "https://series.naver.com/comic/detail.series?productNo=15205585",
-      "discount": "31% 할인",
-      "discount_end": ""
-    },
-    {
-      "id": "15205576",
-      "title": "낙오자였던 형이 사실은 최강 ~사상 최강의 용사가 전생해, 학원에서 무자각하게 무쌍한다~ [15권 세트] (총 15권/미완결)",
-      "url": "https://series.naver.com/comic/detail.series?productNo=15205576",
-      "discount": "31% 할인",
-      "discount_end": ""
-    },
-    {
-      "id": "15207899",
-      "title": "패러렐 리프 신드롬 [4권 세트] (총 4권/미완결)",
-      "url": "https://series.naver.com/comic/detail.series?productNo=15207899",
+      "id": "15158177",
+      "title": "코와메시 [4권 세트] (총 4권/완결)",
+      "url": "https://series.naver.com/comic/detail.series?productNo=15158177",
       "discount": "20% 할인",
       "discount_end": ""
     }

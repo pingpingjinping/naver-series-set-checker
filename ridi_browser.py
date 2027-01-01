@@ -19,13 +19,12 @@ READ_CALENDAR = r"""(() => {
   const edition = /20\d{2}\s*년\s*(\d{1,2})\s*월\s*만화\s*캘린더/.exec(title);
   const calendar = location.origin === 'https://ridibooks.com' &&
     location.pathname === '/event/11339' &&
-    document.readyState !== 'loading' && edition &&
+    document.readyState === 'complete' && edition &&
     [...document.querySelectorAll('section > h3')].some(heading => {
       const date = /^(\d{1,2})\.\d{1,2}\.\s*\([^)]+\)$/.exec(heading.textContent.trim());
       return date && Number(date[1]) === Number(edition[1]) &&
         heading.parentElement.querySelector(':scope > ul > li');
-    }) &&
-    [...document.querySelectorAll('button')].some(button => button.textContent.trim() === '캘린더 안내');
+    });
   return {title, html: calendar ? document.documentElement.outerHTML : null};
 })()"""
 
@@ -105,21 +104,13 @@ def read_calendar(socket):
     navigation = call("Page.navigate", {"url": RIDI_URL})
     if navigation.get("errorText"):
         raise RuntimeError(f"Ridi navigation failed: {navigation['errorText']}")
-    deadline = time.monotonic() + 60
-    page = {}
-    while time.monotonic() < deadline:
-        try:
-            response = call("Runtime.evaluate", {"expression": READ_CALENDAR, "returnByValue": True})
-        except RuntimeError as error:
-            if not any(message in str(error) for message in
-                       ("Cannot find context", "Execution context was destroyed")):
-                raise
-        else:
-            page = response.get("result", {}).get("value", {})
-            if page.get("html"):
-                return page["html"]
-        time.sleep(0.5)
-    raise TimeoutError(f"Ridi's public calendar did not load (browser title: {page.get('title', '')})")
+    # The first date group can appear before the rest of the calendar.
+    time.sleep(60)
+    response = call("Runtime.evaluate", {"expression": READ_CALENDAR, "returnByValue": True})
+    page = response.get("result", {}).get("value", {})
+    if not page.get("html"):
+        raise TimeoutError(f"Ridi's calendar is incomplete after 60 seconds (browser title: {page.get('title', '')})")
+    return page["html"]
 
 
 def capture_calendar_html():

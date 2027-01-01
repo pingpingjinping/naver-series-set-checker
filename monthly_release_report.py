@@ -1,6 +1,7 @@
 import os
 import re
 import time
+from calendar import monthrange
 from datetime import datetime
 from urllib.parse import urljoin, urlsplit, urlunsplit
 from zoneinfo import ZoneInfo
@@ -13,6 +14,8 @@ SOURCE = os.environ.get("SOURCE", "both").strip().lower() or "both"
 KST = ZoneInfo("Asia/Seoul")
 
 RIDI_URL = "https://ridibooks.com/event/11339"
+RIDI_TITLE_RE = re.compile(r"(20\d{2})\s*년\s*(\d{1,2})\s*월\s*만화\s*캘린더")
+RIDI_DATE_RE = re.compile(r"(\d{1,2})\.(\d{1,2})\.\s*\(([^)]+)\)")
 ALADIN_LIST_URL = "https://www.aladin.co.kr/events/wevent_main_ebook.aspx?CID=38416"
 ALADIN_CALENDAR_RE = re.compile(r"(?P<month>\d{1,2})월\s*eBook\s*만화\s*출간\s*일정\s*캘린더", re.I)
 
@@ -231,6 +234,57 @@ def ridi_icon_map(text: str):
     return mapping
 
 
+def ridi_release_title(title, categories):
+    # Keep new releases and updates that also carry a set-sale badge.
+    if RIDI_SET_CATEGORY in categories:
+        if not categories.intersection({"신작", "후속권 업데이트"}):
+            return ""
+        title = strip_ridi_set_note(title)
+    return format_title(title, categories - {RIDI_SET_CATEGORY},
+                        RIDI_CATEGORY_TAGS, RIDI_CATEGORY_ORDER)
+
+
+def ridi_calendar_edition(soup):
+    title = soup.title.get_text(" ", strip=True) if soup.title else ""
+    match = RIDI_TITLE_RE.search(title)
+    if not match:
+        raise ValueError("리디 페이지에서 만화 캘린더 연월을 찾지 못했습니다.")
+    return int(match[1]), int(match[2])
+
+
+def parse_ridi_html(html: str, year: int, month: int):
+    """Extract release rows from an already-rendered Ridi calendar."""
+    soup = BeautifulSoup(html, "html.parser")
+    if ridi_calendar_edition(soup) != (year, month):
+        raise ValueError(f"리디 캘린더 연월이 {year:04d}-{month:02d}와 일치하지 않습니다.")
+
+    groups = {}
+    last_day = monthrange(year, month)[1]
+    for header in soup.select("section > h3"):
+        date = RIDI_DATE_RE.fullmatch(header.get_text(" ", strip=True))
+        if not date or int(date[1]) != month:
+            continue
+        day = int(date[2])
+        if not 1 <= day <= last_day:
+            raise ValueError(f"리디 캘린더 날짜가 유효하지 않습니다: {month}/{day}")
+        releases = header.parent.find("ul", recursive=False)
+        if releases is None:
+            continue
+        for row in releases.find_all("li", recursive=False):
+            cells = row.find_all("div", recursive=False)
+            link = cells[0].find("a") if len(cells) >= 3 else None
+            if link is None:
+                raise ValueError(f"리디 캘린더 항목 형식이 바뀌었습니다: {month}/{day}")
+            categories = {badge["alt"].strip() for badge in cells[2].find_all("img", alt=True)}
+            title = ridi_release_title(link.get_text(" ", strip=True), categories)
+            author = cells[1].get_text(" ", strip=True)
+            add_item(groups, day, f"{month}/{day} ({date[3]})", title, author)
+
+    if not groups:
+        raise ValueError("리디 이번 달 출시작을 파싱하지 못했습니다.")
+    return groups, RIDI_URL
+
+
 def parse_ridi(year: int, month: int):
     text = jina_text(RIDI_URL)
     icon_map = ridi_icon_map(text)
@@ -253,29 +307,11 @@ def parse_ridi(year: int, month: int):
                 if category:
                     categories.add(category)
 
-        # 세트전만 있는 항목은 제외. 신작/후속권에 세트 행사가 같이 붙은 경우는
-        # 출시 정보 자체는 남기되 세트 아이콘과 세트 행사 문구만 숨긴다.
-        release_categories = {"신작", "후속권 업데이트"} & categories
-        if RIDI_SET_CATEGORY in categories and not release_categories:
-            pending = None
-            return
-
-        raw_title = pending["title"]
-        if RIDI_SET_CATEGORY in categories and release_categories:
-            raw_title = strip_ridi_set_note(raw_title)
-
-        shown_categories = categories - {RIDI_SET_CATEGORY}
-        title = format_title(
-            raw_title,
-            shown_categories,
-            RIDI_CATEGORY_TAGS,
-            RIDI_CATEGORY_ORDER,
-        )
         add_item(
             groups,
             pending["day"],
             f"{month}/{pending['day']} ({pending['weekday']})",
-            title,
+            ridi_release_title(pending["title"], categories),
             ridi_author_from_meta(pending["meta"]),
         )
         pending = None

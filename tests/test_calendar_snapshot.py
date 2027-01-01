@@ -1,6 +1,7 @@
 import unittest
 
 from calendar_snapshot import dedupe_items, normalize_title_key
+from monthly_release_report import parse_ridi_html
 
 
 def book(title, source="aladin", day=15, **extra):
@@ -51,6 +52,36 @@ class CalendarDedupeTests(unittest.TestCase):
         once = dedupe_items(items)
         self.assertEqual(len(once), 2)
         self.assertEqual(dedupe_items(once), once)
+
+
+class RidiBrowserCalendarTests(unittest.TestCase):
+    def test_reads_rendered_date_groups_and_ignores_set_only_releases(self):
+        html = """
+        <title>2027년 1월 만화 캘린더 - 리디</title>
+        <section><h3>12.31. (목)</h3><ul><li>
+          <div><a>지난달 작품</a></div><div>작가</div><div></div>
+        </li></ul></section>
+        <section><h3>1.1. (금)</h3><ul>
+          <li><div><a><span>테스트 작품 3권 1/1 세트 오픈</span></a></div>
+              <div><div>테스트 작가</div></div>
+              <div><img alt="RIDI ONLY"><img alt="후속권 업데이트"><img alt="세트전"></div></li>
+          <li><div><a>세트 할인</a></div><div>다른 작가</div>
+              <div><img alt="세트전"></div></li>
+        </ul></section>
+        """
+        groups, url = parse_ridi_html(html, 2027, 1)
+        self.assertEqual(list(groups), [1])
+        self.assertEqual(groups[1]["items"], [{
+            "title": "⭐ [RIDI ONLY] 🔄 [후속권] 테스트 작품 3권",
+            "author": "테스트 작가",
+        }])
+        self.assertEqual(url, "https://ridibooks.com/event/11339")
+
+    def test_rejects_wrong_month_and_unavailable_calendar(self):
+        with self.assertRaisesRegex(ValueError, "연월이"):
+            parse_ridi_html("<title>2026년 12월 만화 캘린더 - 리디</title>", 2027, 1)
+        with self.assertRaisesRegex(ValueError, "연월을 찾지"):
+            parse_ridi_html("<title>Access denied</title>", 2027, 1)
 
 
 if __name__ == "__main__":

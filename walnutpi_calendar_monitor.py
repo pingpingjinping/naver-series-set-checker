@@ -6,6 +6,7 @@ import re
 import subprocess
 import sys
 from datetime import datetime
+from functools import cache
 from pathlib import Path
 from urllib.parse import urljoin
 
@@ -13,11 +14,10 @@ import requests
 from bs4 import BeautifulSoup
 from zoneinfo import ZoneInfo
 
-from monthly_release_report import jina_text
+from monthly_release_report import RIDI_URL, ridi_calendar_edition
 
 KST = ZoneInfo("Asia/Seoul")
 
-RIDI_URL = "https://ridibooks.com/event/11339"
 ALADIN_LIST_URL = "https://www.aladin.co.kr/events/wevent_main_ebook.aspx?CID=38416"
 
 HEADERS = {
@@ -29,7 +29,6 @@ HEADERS = {
     "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8",
 }
 
-RIDI_RE = re.compile(r"(20\d{2})\s*년\s*(\d{1,2})\s*월\s*만화\s*캘린더")
 ALADIN_RE = re.compile(r"(?P<month>\d{1,2})월\s*eBook\s*만화\s*출간\s*일정\s*캘린더", re.I)
 
 STATE_DIR = Path.home() / ".local/state/naver-series-set-checker"
@@ -81,22 +80,29 @@ def target_month(now: datetime):
     return None
 
 
-def fetch_ridi() -> dict:
-    # 리디는 Cloudflare managed challenge로 일반 requests/curl을 차단할 수 있다.
-    # 상세 출시 일정 파서와 동일하게 Jina Reader를 경유해 공개 페이지 텍스트를 읽는다.
-    text = jina_text(RIDI_URL)
-    m = RIDI_RE.search(text or "")
-    if m:
-        year = int(m.group(1))
-        month = int(m.group(2))
-        return {
-            "year": year,
-            "month": month,
-            "title": f"{year}년 {month}월 만화 캘린더",
-            "url": RIDI_URL,
-        }
+@cache
+def read_ridi_browser_html() -> str:
+    script = Path(__file__).with_name("ridi_browser.py")
+    # The Pi's system Python provides its installed websocket-client package.
+    result = subprocess.run(
+        ["/usr/bin/python3", str(script)], capture_output=True, encoding="utf-8",
+        timeout=120, check=False,
+    )
+    if result.returncode != 0:
+        detail = result.stderr.strip().splitlines()
+        raise RuntimeError(detail[-1] if detail else f"리디 Chromium 조회 실패 ({result.returncode})")
+    return result.stdout
 
-    raise ValueError("리디 페이지에서 'YYYY년 M월 만화 캘린더'를 찾지 못했습니다.")
+
+def fetch_ridi() -> dict:
+    # Reuse the same rendered page for the announcement and its release list.
+    year, month = ridi_calendar_edition(BeautifulSoup(read_ridi_browser_html(), "html.parser"))
+    return {
+        "year": year,
+        "month": month,
+        "title": f"{year}년 {month}월 만화 캘린더",
+        "url": RIDI_URL,
+    }
 
 
 def fetch_aladin(target_year: int, target_month: int) -> dict | None:
@@ -346,7 +352,11 @@ def ensure_release_calendar_snapshot(target_year: int, target_mon: int) -> None:
             str(target_year),
             "--month",
             str(target_mon),
+            "--ridi-html",
+            "-",
         ],
+        input=read_ridi_browser_html(),
+        encoding="utf-8",
         check=False,
     )
     if result.returncode != 0 or not archive.exists():

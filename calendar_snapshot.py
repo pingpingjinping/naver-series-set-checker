@@ -2,12 +2,14 @@
 import argparse
 import json
 import re
+import sys
 import unicodedata
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from monthly_release_report import parse_aladin, parse_ridi
+from monthly_release_report import parse_aladin, parse_ridi, parse_ridi_html
 
 KST = ZoneInfo("Asia/Seoul")
 STATE_DIR = Path.home() / ".local/state/naver-series-set-checker"
@@ -172,7 +174,7 @@ def dedupe_items(items: list[dict]) -> list[dict]:
     result.sort(key=lambda item: (item["day"], item["title"].casefold()))
     return result
 
-def build_snapshot(year: int, month: int) -> dict:
+def build_snapshot(year: int, month: int, *, ridi_html: str | None = None) -> dict:
     result = {
         "year": year,
         "month": month,
@@ -182,7 +184,7 @@ def build_snapshot(year: int, month: int) -> dict:
     }
 
     for source, label, parser in (
-        ("ridi", "리디", parse_ridi),
+        ("ridi", "리디", partial(parse_ridi_html, ridi_html) if ridi_html is not None else parse_ridi),
         ("aladin", "알라딘", parse_aladin),
     ):
         try:
@@ -229,7 +231,10 @@ def main() -> int:
     parser.add_argument("--year", type=int, default=now.year)
     parser.add_argument("--month", type=int, default=now.month)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    parser.add_argument("--rededupe", action="store_true", help="기존 월별 JSON만 다시 중복 정리 (웹 조회 없음)")
+    source_options = parser.add_mutually_exclusive_group()
+    source_options.add_argument("--rededupe", action="store_true",
+                                help="기존 월별 JSON만 다시 중복 정리 (웹 조회 없음)")
+    source_options.add_argument("--ridi-html", help="Chromium에서 저장한 리디 HTML 파일 또는 - (표준 입력)")
     args = parser.parse_args()
 
     if not 1 <= args.month <= 12:
@@ -243,7 +248,17 @@ def main() -> int:
         snapshot["items"] = dedupe_items(snapshot["items"])
         snapshot["total"] = len(snapshot["items"])
     else:
-        snapshot = build_snapshot(args.year, args.month)
+        ridi_html = None
+        if args.ridi_html == "-":
+            ridi_html = sys.stdin.read()
+        elif args.ridi_html:
+            ridi_html = Path(args.ridi_html).read_text(encoding="utf-8")
+        snapshot = build_snapshot(args.year, args.month, ridi_html=ridi_html)
+        if ridi_html is not None and not all(
+            source["ok"] and source["count"] > 0 for source in snapshot["sources"].values()
+        ):
+            print("리디와 알라딘 일정을 모두 확인한 뒤 월별 파일을 저장합니다.")
+            return 1
 
     write_snapshot(archive_path, snapshot)
     print(f"월별 저장: {archive_path}")

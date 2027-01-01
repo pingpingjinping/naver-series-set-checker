@@ -16,12 +16,16 @@ from urllib.request import ProxyHandler, build_opener
 RIDI_URL = "https://ridibooks.com/event/11339"
 READ_CALENDAR = r"""(() => {
   const title = document.title;
+  const edition = /20\d{2}\s*년\s*(\d{1,2})\s*월\s*만화\s*캘린더/.exec(title);
   const calendar = location.origin === 'https://ridibooks.com' &&
     location.pathname === '/event/11339' &&
-    /20\d{2}\s*년\s*\d{1,2}\s*월\s*만화\s*캘린더/.test(title) &&
-    [...document.querySelectorAll('section > h3')].some(heading =>
-      /^\d{1,2}\.\d{1,2}\.\s*\([^)]+\)$/.test(heading.textContent.trim()) &&
-      heading.parentElement.querySelector(':scope > ul > li'));
+    document.readyState !== 'loading' && edition &&
+    [...document.querySelectorAll('section > h3')].some(heading => {
+      const date = /^(\d{1,2})\.\d{1,2}\.\s*\([^)]+\)$/.exec(heading.textContent.trim());
+      return date && Number(date[1]) === Number(edition[1]) &&
+        heading.parentElement.querySelector(':scope > ul > li');
+    }) &&
+    [...document.querySelectorAll('button')].some(button => button.textContent.trim() === '캘린더 안내');
   return {title, html: calendar ? document.documentElement.outerHTML : null};
 })()"""
 

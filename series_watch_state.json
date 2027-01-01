@@ -13,7 +13,7 @@
       "detected_items": {},
       "alert_count": 0,
       "last_alert_date": "",
-      "last_checked": "2027-01-01T06:11:35.871900+09:00"
+      "last_checked": "2027-01-02T06:10:29.515329+09:00"
     },
     "next:title:츠구모모단행본": {
       "mode": "next",
@@ -29,7 +29,7 @@
       "completed": false,
       "adult": true,
       "source": "search_fallback",
-      "last_checked": "2027-01-01T06:11:35.871900+09:00"
+      "last_checked": "2027-01-02T06:10:29.515329+09:00"
     }
   }
 }
